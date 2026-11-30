@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Delete Artwork</h2>
+<p>Are you sure you want to delete "{{ artwork.title }}"? Its critiques will be deleted too.</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">Yes, delete</button>
+</form>
+<a href="{% url 'artwork_detail' artwork.pk %}">Cancel</a>
+{% endblock %}
