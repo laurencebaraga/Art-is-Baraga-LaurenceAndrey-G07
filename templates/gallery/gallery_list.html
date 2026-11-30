@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Art Gallery</h2>
+{% for artwork in artworks %}
+  <div>
+    <a href="{% url 'artwork_detail' artwork.pk %}">
+      <img src="{{ artwork.image.url }}" width="200"><br>
+      {{ artwork.title }}
+    </a>
+    {% if artwork.is_seeking_feedback %}<strong>[Looking for feedback]</strong>{% endif %}
+    <p>by {{ artwork.user.username }}</p>
+    <p>{% for tag in artwork.tags.all %}#{{ tag.tag_name }} {% endfor %}</p>
+  </div>
+{% empty %}
+  <p>No artworks yet.</p>
+{% endfor %}
+{% endblock %}
