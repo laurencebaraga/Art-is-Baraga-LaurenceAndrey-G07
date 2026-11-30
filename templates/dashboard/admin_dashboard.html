@@ -2,9 +2,9 @@
 {% block content %}
 <h2>Admin Dashboard</h2>
 <p>Welcome, {{ user.username }}.</p>
+<p>Total artworks: {{ artwork_count }}</p>
 <ul>
+  <li><a href="{% url 'gallery' %}">View Gallery</a></li>
   <li><a href="/admin/">Manage Users</a></li>
-  <li>Moderate Artworks (coming soon)</li>
-  <li>Reports (coming soon)</li>
 </ul>
 {% endblock %}

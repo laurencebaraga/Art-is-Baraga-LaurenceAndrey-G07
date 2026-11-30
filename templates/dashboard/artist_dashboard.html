@@ -2,9 +2,24 @@
 {% block content %}
 <h2>Artist Dashboard</h2>
 <p>Welcome, {{ user.first_name }}!</p>
+<p>You have uploaded {{ my_count }} artwork(s).</p>
 <ul>
+  <li><a href="{% url 'artwork_create' %}">Upload Artwork</a></li>
+  <li><a href="{% url 'my_artworks' %}">My Artworks</a></li>
+  <li><a href="{% url 'gallery' %}">Browse Gallery</a></li>
   <li><a href="{% url 'profile' %}">My Profile</a></li>
-  <li>My Artworks (coming soon)</li>
-  <li>Critiques (coming soon)</li>
 </ul>
+
+<h3>Recent Artwork</h3>
+{% for artwork in recent_artworks %}
+  <div>
+    <a href="{% url 'artwork_detail' artwork.pk %}">
+      <img src="{{ artwork.image.url }}" width="120"> {{ artwork.title }}
+    </a>
+    {% if artwork.is_seeking_feedback %}<strong>[Looking for feedback]</strong>{% endif %}
+    <small>by {{ artwork.user.username }}</small>
+  </div>
+{% empty %}
+  <p>No artwork yet.</p>
+{% endfor %}
 {% endblock %}
