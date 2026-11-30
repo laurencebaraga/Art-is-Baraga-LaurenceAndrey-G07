@@ -25,3 +25,18 @@ class Artwork(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Critique(models.Model):
+    artwork = models.ForeignKey(Artwork, on_delete=models.CASCADE, related_name='critiques')
+    critic = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='critiques_given')
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ('artwork', 'critic')
+
+    def __str__(self):
+        return f'{self.critic} on {self.artwork}'

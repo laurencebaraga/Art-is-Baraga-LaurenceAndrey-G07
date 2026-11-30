@@ -1,5 +1,5 @@
 from django import forms
-from .models import Artwork, Tag
+from .models import Artwork, Tag, Critique
 
 
 class ArtworkForm(forms.ModelForm):
@@ -61,3 +61,17 @@ class ArtworkForm(forms.ModelForm):
             tag, created = Tag.objects.get_or_create(tag_name=name)
             tags.append(tag)
         artwork.tags.set(tags)
+
+
+
+class CritiqueForm(forms.ModelForm):
+    class Meta:
+        model = Critique
+        fields = ('content',)
+        labels = {'content': 'Your critique'}
+
+    def clean_content(self):
+        content = self.cleaned_data['content'].strip()
+        if len(content) < 10:
+            raise forms.ValidationError('Critique must be at least 10 characters.')
+        return content
