@@ -2,6 +2,7 @@ from functools import wraps
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from gallery.models import Artwork
 
 
 def role_required(role):
@@ -25,9 +26,9 @@ def dashboard_redirect(request):
 
 @role_required('ADMIN')
 def admin_dashboard(request):
-    return render(request, 'dashboard/admin_dashboard.html')
+    return render(request, 'dashboard/admin_dashboard.html', {'artwork_count': Artwork.objects.count()})
 
 
 @role_required('ARTIST')
 def artist_dashboard(request):
-    return render(request, 'dashboard/artist_dashboard.html')
+    return render(request, 'dashboard/artist_dashboard.html', {'my_count': request.user.artworks.count(), 'recent_artworks': Artwork.objects.select_related('user')[:6]})
