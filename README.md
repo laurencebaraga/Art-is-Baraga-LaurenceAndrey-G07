@@ -6,7 +6,7 @@ Art-is is a web app where student artists can share their artworks and get criti
 
 - Python 3
 - Django (full stack, using Django templates)
-- SQLite for development (will be switched to PostgreSQL/Supabase later)
+- PostgreSQL (hosted on Supabase)
 - Pillow (for profile photo uploads)
 - python-dotenv (for the `.env` file)
 
@@ -142,3 +142,34 @@ This project uses conventional commits, for example:
 ## Author
 
 Lastname, Firstname - Section
+
+## Core Feature: Artwork Posting and Critiques
+
+Student artists post their artworks and can ask for feedback. Other artists then leave structured critiques.
+
+- Artists upload artworks with a title, image (JPG or PNG), optional description, and optional tags
+- An artist can mark a post as "looking for feedback" with an optional question
+- Only posts marked "looking for feedback" can receive critiques
+- Artists can edit or delete their own artworks, and deleting an artwork also deletes its critiques
+- Artists can critique other artists' posts (not their own), once per post, and can edit or delete their own critique
+- The artist dashboard shows a feed of recent artwork, with feedback requests highlighted
+
+## Database Setup (PostgreSQL / Supabase)
+
+Add these to your `.env` file (from the Supabase Connect button, Session pooler):
+
+```
+DB_NAME=postgres
+DB_USER=postgres.your-project-ref
+DB_PASSWORD=your-db-password
+DB_HOST=aws-0-your-region.pooler.supabase.com
+DB_PORT=5432
+```
+
+Then run `python manage.py migrate` and `python manage.py createsuperuser`.
+
+## Branching
+
+- `main`: stable code only
+- `develop`: integration branch
+- `feature/<name>`: one branch per feature, merged into `develop` with a pull request
