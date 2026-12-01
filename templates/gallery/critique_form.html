@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Edit Critique</h2>
+<p>For: {{ critique.artwork.title }}</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save</button>
+</form>
+<a href="{% url 'artwork_detail' critique.artwork.pk %}">Cancel</a>
+{% endblock %}

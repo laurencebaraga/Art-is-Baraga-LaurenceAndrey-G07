@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ artwork.title }}</h2>
+{% if artwork.is_seeking_feedback %}<p><strong>[Looking for feedback]</strong></p>{% endif %}
+<img src="{{ artwork.image.url }}" width="400">
+<p>By {{ artwork.user.username }}</p>
+<p>{{ artwork.description }}</p>
+{% if artwork.feedback_question %}
+  <p>Artist's question: {{ artwork.feedback_question }}</p>
+{% endif %}
+<p>Tags: {% for tag in artwork.tags.all %}#{{ tag.tag_name }} {% empty %}none{% endfor %}</p>
+<p>Posted: {{ artwork.created_at|date:"M d, Y" }} | Last edited: {{ artwork.updated_at|date:"M d, Y" }}</p>
+
+{% if user == artwork.user %}
+  <a href="{% url 'artwork_update' artwork.pk %}">Edit</a>
+  <a href="{% url 'artwork_delete' artwork.pk %}">Delete</a>
+{% endif %}
+<a href="{% url 'gallery' %}">Back to Gallery</a>
+
+<hr>
+<h3>Critiques ({{ critiques|length }})</h3>
+{% if not artwork.is_seeking_feedback %}
+  <p>This artwork is not looking for critiques.</p>
+{% endif %}
+
+{% for c in critiques %}
+  <div>
+    <p><strong>{{ c.critic.username }}</strong> - {{ c.created_at|date:"M d, Y" }}</p>
+    <p>{{ c.content }}</p>
+    {% if c.critic == user %}
+      <a href="{% url 'critique_update' c.pk %}">Edit</a>
+      <form method="post" action="{% url 'critique_delete' c.pk %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+      </form>
+    {% endif %}
+  </div>
+{% empty %}
+  {% if artwork.is_seeking_feedback %}<p>No critiques yet.</p>{% endif %}
+{% endfor %}
+
+{% if can_critique %}
+  <h4>Give a critique</h4>
+  <form method="post" action="{% url 'critique_create' artwork.pk %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Post Critique</button>
+  </form>
+{% endif %}
+{% endblock %}

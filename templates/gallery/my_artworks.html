@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>My Artworks</h2>
+<a href="{% url 'artwork_create' %}">+ Upload Artwork</a>
+{% for artwork in artworks %}
+  <div>
+    <img src="{{ artwork.image.url }}" width="150">
+    <h3><a href="{% url 'artwork_detail' artwork.pk %}">{{ artwork.title }}</a></h3>
+    {% if artwork.is_seeking_feedback %}<strong>[Looking for feedback]</strong>{% endif %}
+    <p>{% for tag in artwork.tags.all %}#{{ tag.tag_name }} {% endfor %}</p>
+    <a href="{% url 'artwork_update' artwork.pk %}">Edit</a>
+    <a href="{% url 'artwork_delete' artwork.pk %}">Delete</a>
+  </div>
+{% empty %}
+  <p>You have not uploaded anything yet.</p>
+{% endfor %}
+{% endblock %}
