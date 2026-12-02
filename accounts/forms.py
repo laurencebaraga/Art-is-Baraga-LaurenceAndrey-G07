@@ -32,3 +32,12 @@ class ProfileForm(forms.ModelForm):
         if taken.exists():
             raise forms.ValidationError('This email is already used by another account.')
         return email
+
+    def clean_profile_photo(self):
+        photo = self.cleaned_data.get('profile_photo')
+        if photo and hasattr(photo, 'content_type'):
+            if photo.content_type not in ('image/jpeg', 'image/png'):
+                raise forms.ValidationError('Only JPG and PNG photos are allowed.')
+            if photo.size > 5 * 1024 * 1024:
+                raise forms.ValidationError('Photo must be 5 MB or smaller.')
+        return photo

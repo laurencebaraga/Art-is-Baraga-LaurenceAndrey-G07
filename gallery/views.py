@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from dashboard.views import role_required
 from .models import Artwork, Critique
 from .forms import ArtworkForm, CritiqueForm
+from django.db import IntegrityError, transaction
 
 
 @login_required
@@ -42,10 +43,11 @@ def artwork_create(request):
     form = ArtworkForm(request.POST or None, request.FILES or None)
     if request.method == 'POST':
         if form.is_valid():
-            artwork = form.save(commit=False)
-            artwork.user = request.user
-            artwork.save()
-            form.save_tags(artwork)
+            with transaction.atomic():
+                artwork = form.save(commit=False)
+                artwork.user = request.user
+                artwork.save()
+                form.save_tags(artwork)
             messages.success(request, 'Artwork uploaded.')
             return redirect('artwork_detail', pk=artwork.pk)
         messages.error(request, 'Please fix the errors below.')
@@ -58,8 +60,9 @@ def artwork_update(request, pk):
     form = ArtworkForm(request.POST or None, request.FILES or None, instance=artwork)
     if request.method == 'POST':
         if form.is_valid():
-            artwork = form.save()
-            form.save_tags(artwork)
+            with transaction.atomic():
+                artwork = form.save()
+                form.save_tags(artwork)
             messages.success(request, 'Artwork updated.')
             return redirect('artwork_detail', pk=artwork.pk)
         messages.error(request, 'Please fix the errors below.')
@@ -93,8 +96,12 @@ def critique_create(request, pk):
                 critique = form.save(commit=False)
                 critique.artwork = artwork
                 critique.critic = request.user
-                critique.save()
-                messages.success(request, 'Critique posted.')
+                try:
+                    with transaction.atomic():
+                        critique.save()
+                    messages.success(request, 'Critique posted.')
+                except IntegrityError:
+                    messages.error(request, 'You already critiqued this artwork.')
             else:
                 messages.error(request, 'Please write at least 10 characters.')
     return redirect('artwork_detail', pk=pk)
