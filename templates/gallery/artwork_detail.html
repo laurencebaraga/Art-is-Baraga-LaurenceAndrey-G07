@@ -29,7 +29,7 @@
     <p>{{ c.content }}</p>
     {% if c.critic == user %}
       <a href="{% url 'critique_update' c.pk %}">Edit</a>
-      <form method="post" action="{% url 'critique_delete' c.pk %}" style="display:inline">
+        <form method="post" action="{% url 'critique_delete' c.pk %}" style="display:inline" onsubmit="return confirm('Delete this critique?');">
         {% csrf_token %}
         <button type="submit">Delete</button>
       </form>
