@@ -55,3 +55,79 @@ img { max-width: 100%; display: block; }
 .btn-small { min-height: 36px; padding: 0 14px; font-size: 13px; }
 .btn-block { width: 100%; }
 a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ===== App shell ===== */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 30;
+  display: flex; flex-direction: column; width: 246px; padding: 32px 24px;
+  overflow-y: auto; background: var(--panel); border-right: 1px solid var(--raised);
+}
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; color: var(--ink); }
+.brand-mark { width: 44px; height: 44px; flex-shrink: 0; }
+.brand-text { font-size: 32px; font-weight: 800; letter-spacing: -1.8px; line-height: 1; }
+.brand-text span { margin: 0 2px; color: var(--mint); }
+.nav-label { margin: 0 12px 12px; font-size: 12px; font-weight: 600; letter-spacing: 1.7px; color: var(--secondary); }
+.nav { display: flex; flex-direction: column; gap: 8px; }
+.nav-link {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px;
+  border-radius: 12px; color: var(--secondary); font-size: 14px;
+}
+.nav-link:hover { background: var(--raised); color: var(--ink); }
+.nav-link.active { background: var(--mint); color: var(--deep); font-weight: 700; box-shadow: 0 0 24px #65e6d055; }
+.create-btn { margin-top: 28px; }
+.logout-form { margin-top: 12px; }
+.logout-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 40px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--secondary); font: inherit; font-size: 13px; cursor: pointer;
+}
+.logout-btn:hover { background: var(--raised); color: var(--ink); }
+.sidebar-bottom { margin-top: auto; padding-top: 24px; }
+.tip-card { margin-bottom: 24px; padding: 16px; border: 1px solid var(--raised); border-radius: 16px; }
+.tip-card .icon { margin-bottom: 12px; color: var(--accent-soft); }
+.tip-card p { font-size: 14px; font-weight: 600; }
+.tip-card p + p { margin-top: 8px; font-weight: 400; color: var(--secondary); }
+.user-chip { display: flex; align-items: center; gap: 12px; padding-top: 20px; border-top: 1px solid var(--raised); color: var(--ink); }
+.user-chip span { display: flex; flex-direction: column; min-width: 0; }
+.user-chip b { overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.user-chip small { font-size: 12px; color: var(--secondary); }
+
+.avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  border-radius: 50%; background: var(--raised); color: var(--accent-soft); font-weight: 700; object-fit: cover;
+}
+.avatar-sm { width: 36px; height: 36px; font-size: 14px; }
+.avatar-md { width: 44px; height: 44px; font-size: 16px; }
+.avatar-lg { width: 88px; height: 88px; font-size: 32px; }
+
+.main-col.with-sidebar { margin-left: 246px; }
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: 84px; padding: 0 36px;
+  background: rgba(37, 40, 47, 0.95); border-bottom: 1px solid var(--raised); backdrop-filter: blur(8px);
+}
+.topbar h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+.topbar-sub { margin-top: 2px; font-size: 12px; color: var(--secondary); }
+.content { max-width: 1100px; margin: 0 auto; padding: 28px 32px 96px; }
+
+.message {
+  margin-bottom: 16px; padding: 12px 16px; border: 1px solid var(--accent);
+  border-radius: 12px; background: rgba(91, 192, 190, 0.12); font-size: 14px;
+}
+.message.error { border-color: var(--error-border); background: var(--error-bg); color: var(--error-text); }
+
+.mobile-nav { display: none; }
+@media (max-width: 800px) {
+  .sidebar { display: none; }
+  .main-col.with-sidebar { margin-left: 0; }
+  .topbar { padding: 0 20px; }
+  .content { padding: 20px 16px 96px; }
+  .mobile-nav {
+    position: fixed; inset: auto 0 0 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-around; padding: 8px;
+    background: var(--panel); border-top: 1px solid var(--raised);
+  }
+  .mobile-nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; padding: 4px; font-size: 12px; color: var(--secondary); }
+  .mobile-nav .mobile-create { justify-content: center; width: 48px; height: 48px; border-radius: 12px; background: var(--accent); color: var(--canvas); }
+}

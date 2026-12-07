@@ -1,30 +1,107 @@
+{% load static %}
 <!DOCTYPE html>
-<html>
-<head><title>Art-is</title></head>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Art-is{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/artis.css' %}">
+</head>
 <body>
-  <nav>
-    {% if user.is_authenticated %}
-      <a href="{% url 'dashboard' %}">Dashboard</a>
-      <a href="{% url 'gallery' %}">Gallery</a>
+{% block body %}
+{% with current=request.resolver_match.url_name %}
+  {% if user.is_authenticated %}
+  <aside class="sidebar">
+    <a href="{% url 'dashboard' %}" class="brand" aria-label="Art-is home">
+      {% include 'partials/brand_mark.html' %}
+      <span class="brand-text">art<span>-</span>is</span>
+    </a>
+
+    <p class="nav-label">YOUR CREATIVE SPACE</p>
+    <nav class="nav">
+      <a href="{% url 'dashboard' %}" class="nav-link {% if current == 'artist_dashboard' or current == 'admin_dashboard' %}active{% endif %}">
+        {% include 'partials/icon.html' with name='home' %}Home
+      </a>
+      <a href="{% url 'gallery' %}" class="nav-link {% if current == 'gallery' or current == 'artwork_detail' %}active{% endif %}">
+        {% include 'partials/icon.html' with name='compass' %}Gallery
+      </a>
       {% if user.role == 'ARTIST' %}
-        <a href="{% url 'my_artworks' %}">My Artworks</a>
-        <a href="{% url 'artwork_create' %}">Upload</a>
+      <a href="{% url 'my_artworks' %}" class="nav-link {% if current == 'my_artworks' or current == 'artwork_update' or current == 'artwork_delete' %}active{% endif %}">
+        {% include 'partials/icon.html' with name='image' %}My Artworks
+      </a>
+      {% else %}
+      <a href="/admin/" class="nav-link">
+        {% include 'partials/icon.html' with name='grid' %}Manage Users
+      </a>
       {% endif %}
-      <a href="{% url 'profile' %}">Profile</a>
-      <form method="post" action="{% url 'logout' %}" style="display:inline">
-        {% csrf_token %}
-        <button type="submit">Logout</button>
-      </form>
-    {% else %}
-      <a href="{% url 'login' %}">Login</a>
-      <a href="{% url 'register' %}">Register</a>
+      <a href="{% url 'profile' %}" class="nav-link {% if current == 'profile' or current == 'profile_edit' %}active{% endif %}">
+        {% include 'partials/icon.html' with name='user' %}Profile
+      </a>
+    </nav>
+
+    {% if user.role == 'ARTIST' %}
+    <a href="{% url 'artwork_create' %}" class="btn btn-accent create-btn">
+      {% include 'partials/icon.html' with name='plus' %}Create a post
+    </a>
     {% endif %}
+
+    <form method="post" action="{% url 'logout' %}" class="logout-form">
+      {% csrf_token %}
+      <button type="submit" class="logout-btn">{% include 'partials/icon.html' with name='logout' %}Log out</button>
+    </form>
+
+    <div class="sidebar-bottom">
+      <div class="tip-card">
+        {% include 'partials/icon.html' with name='spark' %}
+        <p>A little progress, every day.</p>
+        <p>Your next favorite piece might be a work in progress.</p>
+      </div>
+      <a href="{% url 'profile' %}" class="user-chip">
+        {% include 'partials/avatar.html' with person=user size='md' %}
+        <span>
+          <b>{{ user.first_name|default:user.username }}</b>
+          <small>@{{ user.username }}</small>
+        </span>
+      </a>
+    </div>
+  </aside>
+  {% endif %}
+
+  <div class="main-col {% if user.is_authenticated %}with-sidebar{% endif %}">
+    {% if user.is_authenticated %}
+    <header class="topbar">
+      <div>
+        <h1>{% block page_title %}Art-is{% endblock %}</h1>
+        <p class="topbar-sub">{% block page_subtitle %}A space to share, grow, and make something you love.{% endblock %}</p>
+      </div>
+      <a href="{% url 'profile' %}" aria-label="Your profile">
+        {% include 'partials/avatar.html' with person=user size='sm' %}
+      </a>
+    </header>
+    {% endif %}
+
+    <main class="content">
+      {% for message in messages %}
+        <div class="message {{ message.tags }}" role="alert">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% if user.is_authenticated %}
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="{% url 'dashboard' %}">{% include 'partials/icon.html' with name='home' %}<span>Home</span></a>
+    <a href="{% url 'gallery' %}">{% include 'partials/icon.html' with name='compass' %}<span>Gallery</span></a>
+    {% if user.role == 'ARTIST' %}
+    <a href="{% url 'artwork_create' %}" class="mobile-create" aria-label="Create a post">{% include 'partials/icon.html' with name='plus' %}</a>
+    {% endif %}
+    <a href="{% url 'profile' %}">{% include 'partials/icon.html' with name='user' %}<span>Profile</span></a>
   </nav>
-
-  {% for message in messages %}
-    <p class="{{ message.tags }}">{{ message }}</p>
-  {% endfor %}
-
-  {% block content %}{% endblock %}
+  {% endif %}
+{% endwith %}
+{% endblock %}
 </body>
 </html>
