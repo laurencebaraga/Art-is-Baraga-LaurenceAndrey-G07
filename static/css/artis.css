@@ -417,3 +417,27 @@ a.tag:hover { color: var(--mint-hover); }
 .post-who b a { color: inherit; }
 .post-who b a:hover { color: var(--mint-hover); }
 .profile-card + .section-head { margin-top: 28px; }
+
+/* ===== Mobile responsive ===== */
+.main-col { min-width: 0; }
+.topbar { gap: 12px; }
+.topbar > div { min-width: 0; }
+.topbar h1, .topbar-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-who b, .post-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bio, .post-desc, .comment p, .critique p, .question-box p, .profile-details dd { overflow-wrap: anywhere; }
+.post-actions { flex-wrap: wrap; }
+.chip, .muted-label, .clear-link { flex-shrink: 0; white-space: nowrap; }
+
+@media (max-width: 800px) {
+  .topbar h1 { font-size: 18px; }
+  .hero { padding: 20px; }
+  .hero h2 { font-size: 26px; }
+  .profile-card { padding: 20px; }
+  .profile-stats { flex-wrap: wrap; gap: 8px 20px; }
+  .profile-details { grid-template-columns: 90px minmax(0, 1fr); }
+  .critique-summary b { font-size: 20px; }
+  .tabs { gap: 20px; }
+  .filter-bar input[type="search"] { flex-basis: 100%; }
+  .filter-bar .check-pill { flex: 1 1 auto; }
+  .chip-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+}
