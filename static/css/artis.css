@@ -455,3 +455,27 @@ a.tag:hover { color: var(--mint-hover); }
   .icon-btn { min-height: 44px; }
   .feed-grid, .feed { gap: 16px; }
 }
+
+body.is-navigating::before {
+  position: fixed;
+  z-index: 10000;
+  top: 0;
+  left: -35%;
+  width: 35%;
+  height: 3px;
+  background: var(--mint);
+  content: "";
+  animation: navigation-progress 0.9s ease-in-out infinite;
+}
+
+@keyframes navigation-progress {
+  to { transform: translateX(385%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.is-navigating::before {
+    left: 0;
+    width: 100%;
+    animation: none;
+  }
+}
