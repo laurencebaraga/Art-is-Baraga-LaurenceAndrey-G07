@@ -31,4 +31,4 @@ def admin_dashboard(request):
 
 @role_required('ARTIST')
 def artist_dashboard(request):
-    return render(request, 'dashboard/artist_dashboard.html', {'my_count': request.user.artworks.count(), 'recent_artworks': Artwork.objects.select_related('user')[:6]})
+    return render(request, 'dashboard/artist_dashboard.html', {'my_count': request.user.artworks.count(), 'recent_artworks': Artwork.objects.select_related('user').prefetch_related('tags')[:6]})
