@@ -446,3 +446,12 @@ a.tag:hover { color: var(--mint-hover); }
   .mobile-nav a { min-height: 48px; justify-content: center; border-radius: 12px; }
   .mobile-nav a.active { background: rgba(91, 192, 190, 0.15); color: var(--accent-soft); }
 }
+
+@media (max-width: 800px) {
+  .field input[type="text"], .field input[type="password"], .field input[type="email"],
+  .field input[type="number"], .field textarea, .field select,
+  .filter-bar input[type="search"] { font-size: 16px; }
+  .btn-small { min-height: 40px; }
+  .icon-btn { min-height: 44px; }
+  .feed-grid, .feed { gap: 16px; }
+}
