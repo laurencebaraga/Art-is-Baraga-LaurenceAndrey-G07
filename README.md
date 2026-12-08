@@ -58,6 +58,7 @@ Create `.env` in the same folder as `manage.py` and add your values:
 ```dotenv
 SECRET_KEY=replace-with-a-generated-secret
 DEBUG=False
+SECURE_SSL_REDIRECT=False
 SERVE_LOCAL_MEDIA=False
 
 DB_NAME=postgres
@@ -99,6 +100,8 @@ python manage.py runserver --insecure
 ```
 
 Open `http://127.0.0.1:8000/`. Stop the server with `Ctrl+C`. If you set `DEBUG=True` for local debugging, use `python manage.py runserver` instead; debug mode is not suitable for production.
+
+Set `SECURE_SSL_REDIRECT=True` in the production environment only when the host provides HTTPS and forwards `X-Forwarded-Proto: https`. Leave it `False` for the local development server.
 
 ## Existing local images
 
