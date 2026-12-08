@@ -93,12 +93,13 @@
 
   {% if user.is_authenticated %}
   <nav class="mobile-nav" aria-label="Mobile navigation">
-    <a href="{% url 'dashboard' %}">{% include 'partials/icon.html' with name='home' %}<span>Home</span></a>
-    <a href="{% url 'gallery' %}">{% include 'partials/icon.html' with name='compass' %}<span>Gallery</span></a>
+    <a href="{% url 'dashboard' %}" class="{% if current == 'artist_dashboard' or current == 'admin_dashboard' %}active{% endif %}">{% include 'partials/icon.html' with name='home' %}<span>Home</span></a>
+    <a href="{% url 'gallery' %}" class="{% if current == 'gallery' or current == 'artwork_detail' %}active{% endif %}">{% include 'partials/icon.html' with name='compass' %}<span>Gallery</span></a>
     {% if user.role == 'ARTIST' %}
     <a href="{% url 'artwork_create' %}" class="mobile-create" aria-label="Create a post">{% include 'partials/icon.html' with name='plus' %}</a>
+    <a href="{% url 'my_artworks' %}" class="{% if current == 'my_artworks' %}active{% endif %}">{% include 'partials/icon.html' with name='image' %}<span>Mine</span></a>
     {% endif %}
-    <a href="{% url 'profile' %}">{% include 'partials/icon.html' with name='user' %}<span>Profile</span></a>
+    <a href="{% url 'profile' %}" class="{% if current == 'profile' or current == 'profile_edit' or current == 'public_profile' %}active{% endif %}">{% include 'partials/icon.html' with name='user' %}<span>Profile</span></a>
   </nav>
   {% endif %}
 {% endwith %}

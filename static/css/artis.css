@@ -441,3 +441,8 @@ a.tag:hover { color: var(--mint-hover); }
   .filter-bar .check-pill { flex: 1 1 auto; }
   .chip-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
 }
+
+@media (max-width: 800px) {
+  .mobile-nav a { min-height: 48px; justify-content: center; border-radius: 12px; }
+  .mobile-nav a.active { background: rgba(91, 192, 190, 0.15); color: var(--accent-soft); }
+}
