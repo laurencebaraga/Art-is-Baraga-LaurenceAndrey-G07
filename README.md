@@ -7,8 +7,10 @@ Art-is is a web app where student artists can share their artworks and get criti
 - Python 3
 - Django (full stack, using Django templates)
 - PostgreSQL (hosted on Supabase)
+- Supabase Storage (artwork image files)
 - Pillow (for profile photo uploads)
 - python-dotenv (for the `.env` file)
+- supabase-py (server-side storage uploads)
 
 ## Setup (Windows PowerShell)
 
@@ -147,7 +149,7 @@ Lastname, Firstname - Section
 
 Student artists post their artworks and can ask for feedback. Other artists then leave structured critiques.
 
-- Artists upload artworks with a title, image (JPG or PNG), optional description, and optional tags
+- Artists upload artworks with a title, image (JPG or PNG, up to 30 MB), optional description, and optional tags
 - An artist can mark a post as "looking for feedback" with an optional question
 - Only posts marked "looking for feedback" can receive critiques
 - Artists can edit or delete their own artworks, and deleting an artwork also deletes its critiques
@@ -167,6 +169,31 @@ DB_PORT=5432
 ```
 
 Then run `python manage.py migrate` and `python manage.py createsuperuser`.
+
+## Artwork File Storage (Supabase Storage)
+
+The PostgreSQL database stores artwork records and image paths; the image files themselves are stored in Supabase Storage.
+
+1. In the Supabase dashboard, create a **public** Storage bucket named `artworks`.
+   Set its maximum file size to at least 30 MB.
+2. Add these values to the root `.env` file:
+
+```
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-server-only-service-role-key
+SUPABASE_STORAGE_BUCKET=artworks
+```
+
+Keep the service-role key private. Never put it in frontend code or commit it to source control. Public bucket images can be viewed by anyone with their URL.
+
+After setting up the bucket and credentials, run:
+
+```
+python manage.py migrate
+python manage.py migrate_artwork_media
+```
+
+The second command copies existing artwork files from local `media/` into the bucket and updates their database paths. It is safe to rerun; already-uploaded files are skipped.
 
 ## Branching
 

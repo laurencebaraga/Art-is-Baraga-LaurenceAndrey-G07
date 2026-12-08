@@ -1,6 +1,8 @@
 from django import forms
 from .models import Artwork, Tag, Critique
 
+MAX_ARTWORK_IMAGE_SIZE = 30 * 1024 * 1024
+
 
 class ArtworkForm(forms.ModelForm):
     tags_input = forms.CharField(
@@ -32,8 +34,8 @@ class ArtworkForm(forms.ModelForm):
         if image and hasattr(image, 'content_type'):
             if image.content_type not in ('image/jpeg', 'image/png'):
                 raise forms.ValidationError('Only JPG and PNG images are allowed.')
-            if image.size > 5 * 1024 * 1024:
-                raise forms.ValidationError('Image must be 5 MB or smaller.')
+            if image.size > MAX_ARTWORK_IMAGE_SIZE:
+                raise forms.ValidationError('Image must be 30 MB or smaller.')
         return image
 
     def clean_tags_input(self):
