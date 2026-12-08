@@ -8,7 +8,9 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
-from .models import Artwork, Critique
+from django.db import IntegrityError, transaction
+
+from .models import Artwork, Comment, Critique, Like
 
 User = get_user_model()
 TEMP_MEDIA = tempfile.mkdtemp()
@@ -165,3 +167,98 @@ class CritiqueTests(TestCase):
         self.client.force_login(self.artist1)
         self.client.post(reverse('artwork_delete', args=[self.artwork.pk]))
         self.assertEqual(Critique.objects.count(), 0)
+
+        
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class LikeCommentTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user('owner', 'o@test.com', 'pass12345', role='ARTIST')
+        self.other = User.objects.create_user('other', 'x@test.com', 'pass12345', role='ARTIST')
+        self.artwork = Artwork.objects.create(user=self.owner, title='Sunset', image='artworks/test.png')
+        self.like_url = reverse('like_toggle', args=[self.artwork.pk])
+        self.comment_url = reverse('comment_create', args=[self.artwork.pk])
+
+    def test_like_valid(self):
+        self.client.force_login(self.other)
+        response = self.client.post(self.like_url)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Like.objects.filter(artwork=self.artwork).count(), 1)
+
+    def test_liking_twice_removes_the_like(self):
+        self.client.force_login(self.other)
+        self.client.post(self.like_url)
+        self.client.post(self.like_url)
+        self.assertEqual(Like.objects.count(), 0)
+
+    def test_database_blocks_duplicate_like(self):
+        Like.objects.create(user=self.other, artwork=self.artwork)
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Like.objects.create(user=self.other, artwork=self.artwork)
+
+    def test_like_requires_login(self):
+        response = self.client.post(self.like_url)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('login'), response.url)
+        self.assertEqual(Like.objects.count(), 0)
+
+    def test_like_with_get_is_not_allowed(self):
+        self.client.force_login(self.other)
+        response = self.client.get(self.like_url)
+        self.assertEqual(response.status_code, 405)
+
+    def test_like_unknown_artwork_returns_404(self):
+        self.client.force_login(self.other)
+        response = self.client.post(reverse('like_toggle', args=[9999]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_like_ignores_redirect_to_other_website(self):
+        self.client.force_login(self.other)
+        response = self.client.post(self.like_url, {'next': 'https://evil.example.com/'})
+        self.assertEqual(response.url, reverse('artwork_detail', args=[self.artwork.pk]))
+
+    def test_comment_valid(self):
+        self.client.force_login(self.other)
+        response = self.client.post(self.comment_url, {'content': 'Love the colors!'})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Comment.objects.count(), 1)
+        self.assertEqual(Comment.objects.first().user, self.other)
+
+    def test_comment_too_short_rejected(self):
+        self.client.force_login(self.other)
+        self.client.post(self.comment_url, {'content': 'a'})
+        self.assertEqual(Comment.objects.count(), 0)
+
+    def test_comment_requires_login(self):
+        response = self.client.post(self.comment_url, {'content': 'Nice work!'})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Comment.objects.count(), 0)
+
+    def test_cannot_edit_other_users_comment(self):
+        comment = Comment.objects.create(artwork=self.artwork, user=self.other, content='Nice work!')
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse('comment_update', args=[comment.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_cannot_delete_other_users_comment(self):
+        comment = Comment.objects.create(artwork=self.artwork, user=self.other, content='Nice work!')
+        self.client.force_login(self.owner)
+        response = self.client.post(reverse('comment_delete', args=[comment.pk]))
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Comment.objects.filter(pk=comment.pk).exists())
+
+    def test_owner_can_delete_own_comment(self):
+        comment = Comment.objects.create(artwork=self.artwork, user=self.other, content='Nice work!')
+        self.client.force_login(self.other)
+        response = self.client.post(reverse('comment_delete', args=[comment.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Comment.objects.count(), 0)
+
+    def test_deleting_artwork_deletes_likes_and_comments(self):
+        Like.objects.create(user=self.other, artwork=self.artwork)
+        Comment.objects.create(artwork=self.artwork, user=self.other, content='Nice work!')
+        self.client.force_login(self.owner)
+        self.client.post(reverse('artwork_delete', args=[self.artwork.pk]))
+        self.assertEqual(Like.objects.count(), 0)
+        self.assertEqual(Comment.objects.count(), 0)
