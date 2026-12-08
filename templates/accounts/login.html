@@ -1,10 +1,34 @@
 {% extends 'base.html' %}
-{% block content %}
-<h2>Login</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Login</button>
-</form>
-<p>No account? <a href="{% url 'register' %}">Register</a></p>
+{% block title %}Log in - Art-is{% endblock %}
+{% block body %}
+<div class="auth">
+  {% include 'partials/auth_hero.html' %}
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-badge">{% include 'partials/icon.html' with name='user' %}</div>
+      <p class="eyebrow-soft">YOUR CREATIVE CORNER</p>
+      <h2>Good to see you again.</h2>
+      <p class="auth-sub">A little inspiration, a fresh perspective, and your people are waiting.</p>
+
+      <div class="auth-tabs">
+        <a href="{% url 'login' %}" class="active">Log in</a>
+        <a href="{% url 'register' %}">Register</a>
+      </div>
+
+      {% for message in messages %}
+        <div class="message {{ message.tags }}" role="alert">{{ message }}</div>
+      {% endfor %}
+
+      <form method="post">
+        {% csrf_token %}
+        {% include 'partials/form_fields.html' %}
+        <button type="submit" class="btn btn-primary btn-block">Log in {% include 'partials/icon.html' with name='arrow' %}</button>
+      </form>
+    </div>
+    <footer class="auth-footer">
+      <span>Art-is © {% now "Y" %}</span>
+      <span>Made for artists. Built for growth.</span>
+    </footer>
+  </section>
+</div>
 {% endblock %}

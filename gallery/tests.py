@@ -3,6 +3,7 @@ import tempfile
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.files.storage import FileSystemStorage
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
@@ -22,6 +23,11 @@ def make_image(name='test.png', fmt='PNG'):
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)
 class ArtworkTests(TestCase):
     def setUp(self):
+        image_field = Artwork._meta.get_field('image')
+        supabase_storage = image_field.storage
+        image_field.storage = FileSystemStorage(location=TEMP_MEDIA)
+        self.addCleanup(setattr, image_field, 'storage', supabase_storage)
+
         self.artist1 = User.objects.create_user('artist1', 'a1@test.com', 'pass12345', role='ARTIST')
         self.artist2 = User.objects.create_user('artist2', 'a2@test.com', 'pass12345', role='ARTIST')
         self.admin = User.objects.create_user('admin1', 'ad@test.com', 'pass12345', role='ADMIN')

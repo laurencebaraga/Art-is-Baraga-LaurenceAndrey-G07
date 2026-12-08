@@ -1,25 +1,33 @@
 {% extends 'base.html' %}
+{% block title %}Dashboard - Art-is{% endblock %}
+{% block page_title %}Your feed{% endblock %}
+{% block page_subtitle %}A little inspiration for your everyday.{% endblock %}
 {% block content %}
-<h2>Artist Dashboard</h2>
-<p>Welcome, {{ user.first_name }}!</p>
-<p>You have uploaded {{ my_count }} artwork(s).</p>
-<ul>
-  <li><a href="{% url 'artwork_create' %}">Upload Artwork</a></li>
-  <li><a href="{% url 'my_artworks' %}">My Artworks</a></li>
-  <li><a href="{% url 'gallery' %}">Browse Gallery</a></li>
-  <li><a href="{% url 'profile' %}">My Profile</a></li>
-</ul>
+<section class="hero">
+  <div class="hero-eyebrow"><i></i>A SPACE FOR STUDENT ARTISTS</div>
+  <h2>Good art starts with sharing.</h2>
+  <p>Share your process. Find your people. Grow together.</p>
+  <a href="{% url 'artwork_create' %}" class="btn btn-dark">Show us what you're working on {% include 'partials/icon.html' with name='arrow' %}</a>
+</section>
 
-<h3>Recent Artwork</h3>
-{% for artwork in recent_artworks %}
-  <div>
-    <a href="{% url 'artwork_detail' artwork.pk %}">
-      <img src="{{ artwork.image.url }}" width="120"> {{ artwork.title }}
-    </a>
-    {% if artwork.is_seeking_feedback %}<strong>[Looking for feedback]</strong>{% endif %}
-    <small>by {{ artwork.user.username }}</small>
-  </div>
-{% empty %}
-  <p>No artwork yet.</p>
-{% endfor %}
+<div class="stat-row">
+  <div class="stat"><b>{{ my_count }}</b><span>artworks shared by you</span></div>
+  <a href="{% url 'my_artworks' %}" class="stat"><b>View</b><span>all of your artworks</span></a>
+</div>
+
+<div class="section-head">
+  <h2>Recent artwork</h2>
+  <a href="{% url 'gallery' %}">View all →</a>
+</div>
+<div class="feed dashboard-feed">
+  {% for artwork in recent_artworks %}
+    {% include 'partials/post_card.html' %}
+  {% empty %}
+    <div class="empty-state">
+      <h2>Your canvas is waiting.</h2>
+      <p>No artwork yet. Share something of your own.</p>
+      <a href="{% url 'artwork_create' %}" class="btn btn-accent">Share your artwork</a>
+    </div>
+  {% endfor %}
+</div>
 {% endblock %}

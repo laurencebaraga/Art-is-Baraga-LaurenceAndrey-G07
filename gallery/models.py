@@ -2,6 +2,8 @@ from django.conf import settings
 from django.core.validators import FileExtensionValidator, MinLengthValidator
 from django.db import models
 
+from .storage import SupabaseStorage
+
 
 class Tag(models.Model):
     tag_name = models.CharField(max_length=30, unique=True)
@@ -17,6 +19,7 @@ class Artwork(models.Model):
     description = models.TextField(blank=True)
     image = models.ImageField(
         upload_to='artworks/',
+        storage=SupabaseStorage(),
         validators=[FileExtensionValidator(['jpg', 'jpeg', 'png'])],
     )
     is_seeking_feedback = models.BooleanField(default=False)

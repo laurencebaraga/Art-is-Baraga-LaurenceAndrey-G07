@@ -1,0 +1,33 @@
+<article class="post-card">
+  <div class="post-head">
+    {% include 'partials/avatar.html' with person=artwork.user size='md' %}
+    <div class="post-who">
+      <b>{{ artwork.user.first_name|default:artwork.user.username }}</b>
+      <small>@{{ artwork.user.username }} · {{ artwork.created_at|timesince }} ago</small>
+    </div>
+  </div>
+
+  <a href="{% url 'artwork_detail' artwork.pk %}" class="post-image">
+    <img src="{{ artwork.image.url }}" alt="{{ artwork.title }}">
+    {% if artwork.is_seeking_feedback %}<span class="feedback-chip"><i></i>Looking for feedback</span>{% endif %}
+  </a>
+
+  <div class="post-body">
+    <h3><a href="{% url 'artwork_detail' artwork.pk %}">{{ artwork.title }}</a></h3>
+    {% if artwork.description %}<p class="post-desc">{{ artwork.description|truncatechars:120 }}</p>{% endif %}
+    <div class="tag-row">
+      {% for tag in artwork.tags.all %}<span class="tag">#{{ tag.tag_name }}</span>{% endfor %}
+    </div>
+    {% if artwork.is_seeking_feedback and artwork.feedback_question %}
+      <a href="{% url 'artwork_detail' artwork.pk %}" class="question-btn">
+        {% include 'partials/icon.html' with name='chat' %}<span>{{ artwork.feedback_question }}</span>{% include 'partials/icon.html' with name='arrow' %}
+      </a>
+    {% endif %}
+    {% if manage %}
+      <div class="post-actions">
+        <a href="{% url 'artwork_update' artwork.pk %}" class="btn btn-small">Edit</a>
+        <a href="{% url 'artwork_delete' artwork.pk %}" class="btn btn-small btn-danger">Delete</a>
+      </div>
+    {% endif %}
+  </div>
+</article>
