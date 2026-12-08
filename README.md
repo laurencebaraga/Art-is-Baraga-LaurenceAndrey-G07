@@ -203,3 +203,13 @@ The second command copies existing artwork files from local `media/` into the bu
 - `main`: stable code only
 - `develop`: integration branch
 - `feature/<name>`: one branch per feature, merged into `develop` with a pull request
+
+## Running the Tests
+
+Turn on the virtual environment, then run:
+
+```
+python manage.py test
+```
+
+The tests are in `gallery/tests.py`. They cover uploading artworks, validation errors, login and role checks, blocked access to other users' records, and the critique rules (one per post, not on your own post, only on posts looking for feedback).
