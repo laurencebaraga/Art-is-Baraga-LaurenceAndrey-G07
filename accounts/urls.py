@@ -9,4 +9,5 @@ urlpatterns = [
     path('profile/', views.profile_view, name='profile'),
     path('profile/edit/', views.profile_edit, name='profile_edit'),
     path('follow/<int:pk>/', views.follow_toggle, name='follow_toggle'),
+    path('u/<str:username>/', views.public_profile, name='public_profile'),
 ]

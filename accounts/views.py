@@ -8,7 +8,9 @@ from django.views.decorators.http import require_POST
 from artis.utils import safe_next
 from dashboard.views import role_required
 from .forms import ProfileForm, RegisterForm
-from .models import Follow
+from gallery.models import Artwork, liked_ids_for
+from .models import Follow, following_ids_for
+from .stats import profile_stats
 
 User = get_user_model()
 
@@ -27,7 +29,7 @@ def register_view(request):
 
 @login_required
 def profile_view(request):
-    return render(request, 'accounts/profile.html')
+    return render(request, 'accounts/profile.html', {'stats': profile_stats(request.user)})
 
 
 @login_required
@@ -42,7 +44,18 @@ def profile_edit(request):
         messages.error(request, 'Please fix the errors below.')
     return render(request, 'accounts/profile_edit.html', {'form': form})
 
-
+@login_required
+def public_profile(request, username):
+    person = get_object_or_404(User, username=username, role='ARTIST')
+    if person == request.user:
+        return redirect('profile')
+    return render(request, 'accounts/public_profile.html', {
+        'person': person,
+        'stats': profile_stats(person),
+        'artworks': Artwork.objects.for_feed().filter(user=person),
+        'liked_ids': liked_ids_for(request.user),
+        'following_ids': following_ids_for(request.user),
+    })
 
 @role_required('ARTIST')
 @require_POST

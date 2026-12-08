@@ -2,7 +2,7 @@
   <div class="post-head">
     {% include 'partials/avatar.html' with person=artwork.user size='md' %}
     <div class="post-who">
-      <b>{{ artwork.user.first_name|default:artwork.user.username }}</b>
+      <b><a href="{% url 'public_profile' artwork.user.username %}">{{ artwork.user.first_name|default:artwork.user.username }}</a></b>
       <small>@{{ artwork.user.username }} · {{ artwork.created_at|timesince }} ago</small>
     </div>
         <div class="post-head-action">
