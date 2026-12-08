@@ -21,6 +21,8 @@ class ArtworkQuerySet(models.QuerySet):
                 like_count=Count('likes', distinct=True),
                 comment_count=Count('comments', distinct=True),
             )
+        )
+    
     def search(self, query='', tag='', artist='', feedback_only=False):
         """Filter by free text, exact tag, artist username and feedback status."""
         qs = self
@@ -48,7 +50,6 @@ class ArtworkQuerySet(models.QuerySet):
         if feedback_only:
             qs = qs.filter(is_seeking_feedback=True)
         return qs
-        )
 
 
 class Artwork(models.Model):
