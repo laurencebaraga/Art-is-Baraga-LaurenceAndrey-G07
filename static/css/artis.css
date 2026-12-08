@@ -356,3 +356,19 @@ a.stat:hover { border-color: var(--accent); }
 /* ===== Error pages ===== */
 .error-page { max-width: 520px; margin: 48px auto; }
 .empty-state .error-code { margin: 0; font-size: 64px; font-weight: 800; letter-spacing: -2px; color: var(--mint); }
+
+/* ===== Likes and comments ===== */
+.post-stats { display: flex; align-items: center; gap: 16px; padding: 12px 20px 0; }
+.icon-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0;
+  border: 0; background: transparent; color: var(--secondary);
+  font: inherit; font-size: 14px; cursor: pointer;
+}
+.icon-btn:hover { color: var(--accent-soft); }
+.icon-btn.liked { color: #ff9eb5; }
+.icon-btn.liked .icon { fill: #ff9eb5; }
+.detail-actions { display: flex; align-items: center; gap: 16px; }
+.comments { max-width: 760px; margin-top: 32px; }
+.comments .card + .card { margin-top: 12px; }
+.comment p { margin-top: 12px; font-size: 14px; line-height: 1.7; }
+.comment-form h3 { margin-bottom: 16px; font-size: 18px; }

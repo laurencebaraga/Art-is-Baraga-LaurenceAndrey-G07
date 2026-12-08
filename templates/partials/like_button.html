@@ -1,0 +1,7 @@
+<form method="post" action="{% url 'like_toggle' artwork.pk %}" class="inline-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" class="icon-btn {% if artwork.id in liked_ids %}liked{% endif %}" aria-label="Like {{ artwork.title }}">
+    {% include 'partials/icon.html' with name='heart' %}{{ artwork.like_count }}
+  </button>
+</form>
