@@ -44,7 +44,18 @@ def profile_edit(request):
         messages.error(request, 'Please fix the errors below.')
     return render(request, 'accounts/profile_edit.html', {'form': form})
 
-
+@login_required
+def public_profile(request, username):
+    person = get_object_or_404(User, username=username, role='ARTIST')
+    if person == request.user:
+        return redirect('profile')
+    return render(request, 'accounts/public_profile.html', {
+        'person': person,
+        'stats': profile_stats(person),
+        'artworks': Artwork.objects.for_feed().filter(user=person),
+        'liked_ids': liked_ids_for(request.user),
+        'following_ids': following_ids_for(request.user),
+    })
 
 @role_required('ARTIST')
 @require_POST
