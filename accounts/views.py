@@ -1,8 +1,16 @@
-from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from .forms import RegisterForm, ProfileForm
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 
+from artis.utils import safe_next
+from dashboard.views import role_required
+from .forms import ProfileForm, RegisterForm
+from .models import Follow
+
+User = get_user_model()
 
 def register_view(request):
     if request.user.is_authenticated:
@@ -33,3 +41,20 @@ def profile_edit(request):
             return redirect('profile')
         messages.error(request, 'Please fix the errors below.')
     return render(request, 'accounts/profile_edit.html', {'form': form})
+
+
+
+@role_required('ARTIST')
+@require_POST
+def follow_toggle(request, pk):
+    target = get_object_or_404(User, pk=pk, role='ARTIST')
+    if target == request.user:
+        messages.error(request, 'You cannot follow yourself.')
+    else:
+        follow, created = Follow.objects.get_or_create(follower=request.user, followed=target)
+        if created:
+            messages.success(request, f'You are now following @{target.username}.')
+        else:
+            follow.delete()
+            messages.success(request, f'You unfollowed @{target.username}.')
+    return redirect(safe_next(request, reverse('gallery')))
