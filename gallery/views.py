@@ -8,6 +8,7 @@ from dashboard.views import role_required
 from .models import Artwork, Critique, Comment, Like, liked_ids_for
 from .forms import ArtworkForm, CritiqueForm, CommentForm
 from artis.utils import safe_next
+from accounts.models import following_ids_for
 
 @login_required
 def gallery_list(request):
@@ -15,6 +16,7 @@ def gallery_list(request):
     return render(request, 'gallery/gallery_list.html', {
         'artworks': artworks,
         'liked_ids': liked_ids_for(request.user),
+        'following_ids': following_ids_for(request.user),
     })
 
 
@@ -37,6 +39,7 @@ def artwork_detail(request, pk):
         'comments': artwork.comments.select_related('user'),
         'comment_form': CommentForm(),
         'liked_ids': liked_ids_for(request.user),
+        'following_ids': following_ids_for(request.user),
     })
 
 
