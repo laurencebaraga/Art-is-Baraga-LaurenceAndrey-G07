@@ -1,5 +1,7 @@
 from django import forms
-from .models import Artwork, Tag, Critique
+from .models import Artwork, Tag, Critique, Comment
+
+MAX_ARTWORK_IMAGE_SIZE = 30 * 1024 * 1024
 
 
 class ArtworkForm(forms.ModelForm):
@@ -32,8 +34,8 @@ class ArtworkForm(forms.ModelForm):
         if image and hasattr(image, 'content_type'):
             if image.content_type not in ('image/jpeg', 'image/png'):
                 raise forms.ValidationError('Only JPG and PNG images are allowed.')
-            if image.size > 5 * 1024 * 1024:
-                raise forms.ValidationError('Image must be 5 MB or smaller.')
+            if image.size > MAX_ARTWORK_IMAGE_SIZE:
+                raise forms.ValidationError('Image must be 30 MB or smaller.')
         return image
 
     def clean_tags_input(self):
@@ -74,4 +76,19 @@ class CritiqueForm(forms.ModelForm):
         content = self.cleaned_data['content'].strip()
         if len(content) < 10:
             raise forms.ValidationError('Critique must be at least 10 characters.')
+        return content
+
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ('content',)
+        labels = {'content': 'Add a comment'}
+        widgets = {'content': forms.Textarea(attrs={'rows': 3})}
+
+    def clean_content(self):
+        content = self.cleaned_data['content'].strip()
+        if len(content) < 2:
+            raise forms.ValidationError('Comment must be at least 2 characters.')
         return content

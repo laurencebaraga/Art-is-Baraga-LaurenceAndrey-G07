@@ -1,185 +1,181 @@
 # Art-is
 
-Art-is is a web app where student artists can share their artworks and get critiques from other students.
+Art-is is a Django web app where student artists share artwork, follow one another, and exchange feedback.
 
-## Tech Stack
+## Features
 
-- Python 3
-- Django (full stack, using Django templates)
-- PostgreSQL (hosted on Supabase)
-- Pillow (for profile photo uploads)
-- python-dotenv (for the `.env` file)
+- Upload JPG and PNG artwork with titles, descriptions, tags, and optional feedback questions.
+- Request structured critiques on artwork; each artist can critique a post once.
+- Like and comment on posts, and follow other artists.
+- Edit or delete your own artwork, critiques, and comments.
+- Use role-based artist and administrator dashboards.
+- Store artwork and profile images in Supabase Storage.
+
+## Technology
+
+- Python and Django templates
+- PostgreSQL on Supabase
+- Supabase Storage
+- Pillow for image handling
 
 ## Setup (Windows PowerShell)
 
-### 1. Clone the repo
+### 1. Clone the repository and create a virtual environment
 
-```
-git clone <your-repo-url>
-cd <repo-folder>
-```
-
-### 2. Create and turn on the virtual environment
-
-Create it (first time only):
-
-```
+```powershell
+git clone <repository-url>
+cd <repository-folder>
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-Turn it on:
+If PowerShell blocks activation, allow local scripts for your user and try again:
 
-```
-.venv\Scripts\activate
-```
-
-You should see `(.venv)` at the start of the terminal line.
-
-If PowerShell says scripts are disabled, run this once and try again:
-
-```
+```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-To turn it off, type `deactivate`.
+### 2. Install dependencies
 
-### 3. Install the packages
-
-```
-pip install -r requirements.txt
+```powershell
+python -m pip install -r requirements.txt
 ```
 
-### 4. Create the `.env` file
+### 3. Configure Supabase
 
-Create a file named `.env` in the project root (the same folder as `manage.py`) with this inside:
+Create a Supabase project, then collect:
 
+- **PostgreSQL connection details:** Supabase **Connect > Session pooler**.
+- **Project URL:** Supabase **Connect** or **Project Settings > API**.
+- **Service-role key:** **Project Settings > API Keys > Legacy API keys**. Keep this server-side key private.
+
+Create a **public** Storage bucket named `artworks` and set its maximum upload size to at least 30 MB. Artwork and profile images share this bucket. Because it is public, anyone with an image URL can view those files.
+
+### 4. Create the root `.env` file
+
+Create `.env` in the same folder as `manage.py` and add your values:
+
+```dotenv
+SECRET_KEY=replace-with-a-generated-secret
+DEBUG=False
+SECURE_SSL_REDIRECT=False
+SERVE_LOCAL_MEDIA=False
+
+DB_NAME=postgres
+DB_USER=postgres.your-project-ref
+DB_PASSWORD=your-database-password
+DB_HOST=your-session-pooler-host
+DB_PORT=5432
+
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+SUPABASE_STORAGE_BUCKET=artworks
 ```
-SECRET_KEY=put-your-own-secret-key-here
-DEBUG=True
-```
 
-To make a secret key:
+Replace every example value with the value for your project. For `SUPABASE_URL`, use the base project URL (for example, `https://abc123.supabase.co`), not a database URL or a URL ending in `/rest/v1`.
 
-```
+Generate a Django secret with:
+
+```powershell
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-### 5. Set up the database
+The `.env` file is gitignored. Never commit it or expose the service-role key in frontend code.
 
-```
+### 5. Apply migrations and create an administrator
+
+```powershell
 python manage.py migrate
-```
-
-### 6. Create the admin account
-
-```
 python manage.py createsuperuser
 ```
 
-Use the test account below. If Django warns that the password is too similar to the username, type `y` to continue, since this is only for local testing.
+Artists can register through the app's **Register** page.
 
-### 7. Run the server
+### 6. Start the development server
 
+With `DEBUG=False`, use Django's insecure static-file serving only for local development:
+
+```powershell
+python manage.py runserver --insecure
 ```
-python manage.py runserver
+
+Open `http://127.0.0.1:8000/`. Stop the server with `Ctrl+C`. If you set `DEBUG=True` for local debugging, use `python manage.py runserver` instead; debug mode is not suitable for production.
+
+Set `SECURE_SSL_REDIRECT=True` in the production environment only when the host provides HTTPS and forwards `X-Forwarded-Proto: https`. Leave it `False` for the local development server.
+
+## Existing local images
+
+If artwork or profile images are still in the local `media/` folder, migrate them after configuring the bucket and credentials:
+
+```powershell
+python manage.py migrate_artwork_media
 ```
 
-Open `http://127.0.0.1:8000/` in your browser. To stop the server, press `Ctrl + C`.
+The command uploads existing artwork and profile images to `artworks` and updates their database paths. It skips files already present in the bucket. Keep the local copies until you have confirmed the migrated images load correctly.
 
-## Test Account (local development only)
+## Upload limits
 
-| Field | Value |
-|---|---|
-| Username | `superadmin` |
-| Password | `superadmin123` |
+- Artwork image: JPG or PNG, up to 30 MB.
+- Profile photo: JPG or PNG, up to 5 MB.
 
-This account only exists in the local database, so create it with the `createsuperuser` step above. Change this password before using a real database or deploying the project.
-
-To test the Artist role, register a new account on the Register page.
+The Supabase bucket's upload limit must be at least as large as the artwork limit.
 
 ## Main URLs
 
 | URL | Page |
 |---|---|
-| `/accounts/register/` | Register |
-| `/accounts/login/` | Login |
-| `/accounts/profile/` | View profile |
-| `/accounts/profile/edit/` | Edit profile |
-| `/` | Redirects to the dashboard for your role |
+| `/` | Redirect to the signed-in user's dashboard |
 | `/artist/` | Artist dashboard |
-| `/admin-panel/` | Admin dashboard |
-| `/admin/` | Django admin site |
+| `/admin-panel/` | Administrator dashboard |
+| `/gallery/` | Artwork gallery |
+| `/gallery/mine/` | Your artworks |
+| `/accounts/register/` | Register |
+| `/accounts/login/` | Log in |
+| `/accounts/profile/` | Your profile |
+| `/accounts/profile/edit/` | Edit your profile |
+| `/admin/` | Django admin |
 
-## Project Structure
+## Migrations
 
-```
-artis/
-├── manage.py
-├── requirements.txt
-├── .env                  (not pushed)
-├── .gitignore
-├── artis/                (project settings and main urls)
-├── accounts/             (custom user, forms, register, login, profile)
-├── dashboard/            (role-based dashboards)
-└── templates/
-    ├── base.html
-    ├── accounts/
-    └── dashboard/
+When Django models change, generate and apply migrations:
+
+```powershell
+python manage.py makemigrations
+python manage.py migrate
 ```
 
-## Commit Style
+To check whether model changes need a migration:
 
-This project uses conventional commits, for example:
-
-- `feat(accounts): add register form`
-- `fix(accounts): correct email validation`
-- `chore: update requirements`
-
-## Notes
-
-- `.env`, `.venv/`, `db.sqlite3`, and `media/` are in `.gitignore` and should never be pushed.
-
-## Author
-
-Lastname, Firstname - Section
-
-## Core Feature: Artwork Posting and Critiques
-
-Student artists post their artworks and can ask for feedback. Other artists then leave structured critiques.
-
-- Artists upload artworks with a title, image (JPG or PNG), optional description, and optional tags
-- An artist can mark a post as "looking for feedback" with an optional question
-- Only posts marked "looking for feedback" can receive critiques
-- Artists can edit or delete their own artworks, and deleting an artwork also deletes its critiques
-- Artists can critique other artists' posts (not their own), once per post, and can edit or delete their own critique
-- The artist dashboard shows a feed of recent artwork, with feedback requests highlighted
-
-## Database Setup (PostgreSQL / Supabase)
-
-Add these to your `.env` file (from the Supabase Connect button, Session pooler):
-
-```
-DB_NAME=postgres
-DB_USER=postgres.your-project-ref
-DB_PASSWORD=your-db-password
-DB_HOST=aws-0-your-region.pooler.supabase.com
-DB_PORT=5432
+```powershell
+python manage.py makemigrations --check --dry-run
 ```
 
-Then run `python manage.py migrate` and `python manage.py createsuperuser`.
+## Tests
 
-## Branching
+Run the test suite with:
 
-- `main`: stable code only
-- `develop`: integration branch
-- `feature/<name>`: one branch per feature, merged into `develop` with a pull request
-
-## Running the Tests
-
-Turn on the virtual environment, then run:
-
-```
+```powershell
 python manage.py test
 ```
 
-The tests are in `gallery/tests.py`. They cover uploading artworks, validation errors, login and role checks, blocked access to other users' records, and the critique rules (one per post, not on your own post, only on posts looking for feedback).
+Django creates a temporary database named `test_<DB_NAME>` and drops it afterward. Use a disposable development/test database, not production. If cleanup reports that the test database is still in use, close any other process or database client connected to it.
+
+## Project structure
+
+```text
+accounts/     Authentication, profiles, and following
+artis/        Django settings and project URLs
+dashboard/    Role-based dashboards
+gallery/      Artwork, critiques, comments, likes, and storage
+static/       CSS and other static assets
+templates/    Django templates
+manage.py     Django command-line entry point
+```
+
+## Development workflow
+
+- `main`: stable code
+- `develop`: integration branch
+- `feature/<name>`: feature branches, merged into `develop` through a pull request
+
+Use conventional commit messages, such as `feat(accounts): add registration form` or `fix(gallery): correct artwork upload validation`.

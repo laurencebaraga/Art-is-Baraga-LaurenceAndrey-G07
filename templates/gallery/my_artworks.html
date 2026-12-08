@@ -1,17 +1,21 @@
 {% extends 'base.html' %}
+{% block title %}My Artworks - Art-is{% endblock %}
+{% block page_title %}My artworks{% endblock %}
+{% block page_subtitle %}Everything you've shared so far.{% endblock %}
 {% block content %}
-<h2>My Artworks</h2>
-<a href="{% url 'artwork_create' %}">+ Upload Artwork</a>
-{% for artwork in artworks %}
-  <div>
-    <img src="{{ artwork.image.url }}" width="150">
-    <h3><a href="{% url 'artwork_detail' artwork.pk %}">{{ artwork.title }}</a></h3>
-    {% if artwork.is_seeking_feedback %}<strong>[Looking for feedback]</strong>{% endif %}
-    <p>{% for tag in artwork.tags.all %}#{{ tag.tag_name }} {% endfor %}</p>
-    <a href="{% url 'artwork_update' artwork.pk %}">Edit</a>
-    <a href="{% url 'artwork_delete' artwork.pk %}">Delete</a>
-  </div>
-{% empty %}
-  <p>You have not uploaded anything yet.</p>
-{% endfor %}
+<div class="page-head">
+  <h2>{{ artworks|length }} artwork{{ artworks|length|pluralize }}</h2>
+  <a href="{% url 'artwork_create' %}" class="btn btn-accent">{% include 'partials/icon.html' with name='plus' %}Upload Artwork</a>
+</div>
+<div class="feed-grid">
+  {% for artwork in artworks %}
+    {% include 'partials/post_card.html' with manage=True %}
+  {% empty %}
+    <div class="empty-state">
+      <h2>Your canvas is waiting.</h2>
+      <p>You have not uploaded anything yet.</p>
+      <a href="{% url 'artwork_create' %}" class="btn btn-accent">Share your artwork</a>
+    </div>
+  {% endfor %}
+</div>
 {% endblock %}

@@ -1,0 +1,42 @@
+<article class="post-card">
+  <div class="post-head">
+    {% include 'partials/avatar.html' with person=artwork.user size='md' %}
+    <div class="post-who">
+      <b><a href="{% url 'public_profile' artwork.user.username %}">{{ artwork.user.first_name|default:artwork.user.username }}</a></b>
+      <small>@{{ artwork.user.username }} · {{ artwork.created_at|timesince }} ago</small>
+    </div>
+        <div class="post-head-action">
+      {% include 'partials/follow_button.html' with person=artwork.user %}
+    </div>
+  </div>
+
+  <a href="{% url 'artwork_detail' artwork.pk %}" class="post-image">
+    <img src="{{ artwork.image.url }}" alt="{{ artwork.title }}">
+    {% if artwork.is_seeking_feedback %}<span class="feedback-chip"><i></i>Looking for feedback</span>{% endif %}
+  </a>
+
+    <div class="post-stats">
+    {% include 'partials/like_button.html' %}
+    <a href="{% url 'artwork_detail' artwork.pk %}#comments" class="icon-btn" aria-label="Comments on {{ artwork.title }}">
+      {% include 'partials/icon.html' with name='chat' %}{{ artwork.comment_count }}
+    </a>
+  </div>
+
+  <div class="post-body">
+    <h3><a href="{% url 'artwork_detail' artwork.pk %}">{{ artwork.title }}</a></h3>
+    {% if artwork.description %}<p class="post-desc">{{ artwork.description|truncatechars:120 }}</p>{% endif %}
+    <div class="tag-row">
+    {% for tag in artwork.tags.all %}<a href="{% url 'gallery' %}?tag={{ tag.tag_name|urlencode }}" class="tag">#{{ tag.tag_name }}</a>{% endfor %}    </div>
+    {% if artwork.is_seeking_feedback and artwork.feedback_question %}
+      <a href="{% url 'artwork_detail' artwork.pk %}" class="question-btn">
+        {% include 'partials/icon.html' with name='chat' %}<span>{{ artwork.feedback_question }}</span>{% include 'partials/icon.html' with name='arrow' %}
+      </a>
+    {% endif %}
+    {% if manage %}
+      <div class="post-actions">
+        <a href="{% url 'artwork_update' artwork.pk %}" class="btn btn-small">Edit</a>
+        <a href="{% url 'artwork_delete' artwork.pk %}" class="btn btn-small btn-danger">Delete</a>
+      </div>
+    {% endif %}
+  </div>
+</article>

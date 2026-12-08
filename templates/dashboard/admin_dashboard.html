@@ -1,10 +1,20 @@
 {% extends 'base.html' %}
+{% block title %}Admin Dashboard - Art-is{% endblock %}
+{% block page_title %}Community admin{% endblock %}
+{% block page_subtitle %}Your community at a glance.{% endblock %}
 {% block content %}
-<h2>Admin Dashboard</h2>
-<p>Welcome, {{ user.username }}.</p>
-<p>Total artworks: {{ artwork_count }}</p>
-<ul>
-  <li><a href="{% url 'gallery' %}">View Gallery</a></li>
-  <li><a href="/admin/">Manage Users</a></li>
-</ul>
+<section class="hero">
+  <div class="hero-eyebrow"><i></i>A LITTLE CARE GOES A LONG WAY</div>
+  <h2>Keep the creativity flowing.</h2>
+  <p>Welcome, {{ user.username }}.</p>
+</section>
+
+<div class="stat-row">
+  <div class="stat"><b>{{ artwork_count }}</b><span>total artworks</span></div>
+</div>
+
+<div class="link-grid">
+  <a href="{% url 'gallery' %}" class="link-card">{% include 'partials/icon.html' with name='compass' %}View Gallery</a>
+  <a href="/admin/" class="link-card">{% include 'partials/icon.html' with name='grid' %}Manage Users</a>
+</div>
 {% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}@{{ person.username }} - Art-is{% endblock %}
+{% block page_title %}@{{ person.username }}{% endblock %}
+{% block page_subtitle %}{{ person.art_style|default:"Artist on Art-is" }}{% endblock %}
+{% block content %}
+<section class="card profile-card">
+  <div class="profile-top">
+    {% include 'partials/avatar.html' with person=person size='lg' %}
+    {% include 'partials/follow_button.html' %}
+  </div>
+  <h2>{{ person.first_name }} {{ person.last_name }}</h2>
+  <p class="handle">@{{ person.username }}</p>
+  {% if person.bio %}<p class="bio">{{ person.bio }}</p>{% endif %}
+  {% include 'partials/profile_stats.html' %}
+</section>
+
+<div class="section-head"><h2>Artworks</h2></div>
+<div class="feed-grid">
+  {% for artwork in artworks %}
+    {% include 'partials/post_card.html' %}
+  {% empty %}
+    <div class="empty-state"><h2>No artworks yet.</h2><p>Check back soon.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

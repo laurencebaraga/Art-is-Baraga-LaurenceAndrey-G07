@@ -1,10 +1,14 @@
 {% extends 'base.html' %}
+{% block title %}Delete Artwork - Art-is{% endblock %}
+{% block page_title %}Delete artwork{% endblock %}
 {% block content %}
-<h2>Delete Artwork</h2>
-<p>Are you sure you want to delete "{{ artwork.title }}"? Its critiques will be deleted too.</p>
-<form method="post">
-  {% csrf_token %}
-  <button type="submit">Yes, delete</button>
-</form>
-<a href="{% url 'artwork_detail' artwork.pk %}">Cancel</a>
+<div class="card form-card">
+  <h2>Delete this Post?</h2>
+  <p class="note delete-note">Are you sure you want to delete "{{ artwork.title }}"? Its critiques will be deleted too.</p>
+  <form method="post" class="form-actions">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a href="{% url 'artwork_detail' artwork.pk %}" class="btn">Cancel</a>
+  </form>
+</div>
 {% endblock %}
