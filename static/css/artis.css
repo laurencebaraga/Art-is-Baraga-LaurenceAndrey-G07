@@ -334,3 +334,10 @@ a.stat:hover { border-color: var(--accent); }
 .inline-form { display: inline; }
 .back-link { display: inline-block; margin-top: 24px; font-size: 14px; }
 @media (max-width: 900px) { .detail { grid-template-columns: 1fr; } }
+
+/* ===== Page headers and form pages ===== */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.page-head h2 { font-size: 20px; font-weight: 700; }
+.form-card { max-width: 640px; }
+.form-actions { display: flex; gap: 12px; margin-top: 8px; }
+.delete-note { margin: 12px 0 20px; }

@@ -1,11 +1,16 @@
 {% extends 'base.html' %}
+{% block title %}Edit Critique - Art-is{% endblock %}
+{% block page_title %}Edit critique{% endblock %}
+{% block page_subtitle %}For: {{ critique.artwork.title }}{% endblock %}
 {% block content %}
-<h2>Edit Critique</h2>
-<p>For: {{ critique.artwork.title }}</p>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Save</button>
-</form>
-<a href="{% url 'artwork_detail' critique.artwork.pk %}">Cancel</a>
+<div class="card form-card">
+  <form method="post">
+    {% csrf_token %}
+    {% include 'partials/form_fields.html' %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a href="{% url 'artwork_detail' critique.artwork.pk %}" class="btn">Cancel</a>
+    </div>
+  </form>
+</div>
 {% endblock %}
