@@ -3,15 +3,55 @@
 {% block page_title %}Gallery{% endblock %}
 {% block page_subtitle %}Fresh artwork from your people.{% endblock %}
 {% block content %}
-<div class="feed-grid">
-  {% for artwork in artworks %}
-    {% include 'partials/post_card.html' %}
-  {% empty %}
-    <div class="empty-state">
-      <h2>Nothing here just yet.</h2>
-      <p>Be the first to share something.</p>
-      {% if user.role == 'ARTIST' %}<a href="{% url 'artwork_create' %}" class="btn btn-accent">Share your artwork</a>{% endif %}
-    </div>
+<form method="get" action="{% url 'gallery' %}" class="filter-bar" role="search">
+  {% if filters.tag %}<input type="hidden" name="tag" value="{{ filters.tag }}">{% endif %}
+  {% if filters.artist %}<input type="hidden" name="artist" value="{{ filters.artist }}">{% endif %}
+  <input type="search" name="q" value="{{ filters.q }}" maxlength="100"
+         placeholder="Search by title, artist, or tag" aria-label="Search artworks">
+  <label class="check-pill">
+    <input type="checkbox" name="feedback" value="1" {% if filters.feedback %}checked{% endif %}
+           onchange="this.form.submit()">
+    Looking for feedback
+  </label>
+  <button type="submit" class="btn btn-accent">{% include 'partials/icon.html' with name='search' %}Search</button>
+</form>
+
+{% if popular_tags %}
+<div class="chip-row" aria-label="Popular tags">
+  <span class="muted-label">Popular tags</span>
+  {% for t in popular_tags %}
+    <a href="{% url 'gallery' %}?tag={{ t.tag_name|urlencode }}" class="chip {% if filters.tag == t.tag_name %}active{% endif %}">#{{ t.tag_name }}</a>
   {% endfor %}
 </div>
+{% endif %}
+
+{% if chips %}
+<div class="chip-row">
+  {% for chip in chips %}
+    <a href="{{ chip.remove_url }}" class="chip active" aria-label="Remove filter {{ chip.label }}">{{ chip.label }} &times;</a>
+  {% endfor %}
+  <a href="{% url 'gallery' %}" class="clear-link">Clear all</a>
+</div>
+{% endif %}
+
+{% with total=artworks|length %}
+  {% if chips %}<p class="result-count">{{ total }} artwork{{ total|pluralize }} found</p>{% endif %}
+  <div class="feed-grid">
+    {% for artwork in artworks %}
+      {% include 'partials/post_card.html' %}
+    {% empty %}
+      <div class="empty-state">
+        {% if chips %}
+          <h2>No artworks match your search.</h2>
+          <p>Try different words or clear a filter.</p>
+          <a href="{% url 'gallery' %}" class="btn btn-accent">Clear filters</a>
+        {% else %}
+          <h2>Nothing here just yet.</h2>
+          <p>Be the first to share something.</p>
+          {% if user.role == 'ARTIST' %}<a href="{% url 'artwork_create' %}" class="btn btn-accent">Share your artwork</a>{% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% endwith %}
 {% endblock %}
