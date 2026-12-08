@@ -26,8 +26,7 @@
     <h3><a href="{% url 'artwork_detail' artwork.pk %}">{{ artwork.title }}</a></h3>
     {% if artwork.description %}<p class="post-desc">{{ artwork.description|truncatechars:120 }}</p>{% endif %}
     <div class="tag-row">
-      {% for tag in artwork.tags.all %}<span class="tag">#{{ tag.tag_name }}</span>{% endfor %}
-    </div>
+    {% for tag in artwork.tags.all %}<a href="{% url 'gallery' %}?tag={{ tag.tag_name|urlencode }}" class="tag">#{{ tag.tag_name }}</a>{% endfor %}    </div>
     {% if artwork.is_seeking_feedback and artwork.feedback_question %}
       <a href="{% url 'artwork_detail' artwork.pk %}" class="question-btn">
         {% include 'partials/icon.html' with name='chat' %}<span>{{ artwork.feedback_question }}</span>{% include 'partials/icon.html' with name='arrow' %}

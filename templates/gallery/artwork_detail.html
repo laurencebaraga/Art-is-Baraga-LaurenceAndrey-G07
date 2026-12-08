@@ -29,7 +29,7 @@
       </div>
     {% endif %}
     <div class="tag-row">
-      {% for tag in artwork.tags.all %}<span class="tag">#{{ tag.tag_name }}</span>{% empty %}<span class="tag">No tags</span>{% endfor %}
+      {% for tag in artwork.tags.all %}<a href="{% url 'gallery' %}?tag={{ tag.tag_name|urlencode }}" class="tag">#{{ tag.tag_name }}</a>{% empty %}
     </div>
     <div class="detail-actions">
       {% include 'partials/like_button.html' %}
