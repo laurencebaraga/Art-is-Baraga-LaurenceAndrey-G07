@@ -172,6 +172,25 @@ templates/    Django templates
 manage.py     Django command-line entry point
 ```
 
+## Deployment
+**Live site:** https://YOUR-SERVICE.onrender.com
+(Free hosting sleeps when idle. The first load may take about a minute.)
+
+### Test accounts (test passwords only)
+| Role | Username | Password |
+|---|---|---|
+| Admin | testadmin | ArtisDemo2026! |
+| Artist | testartist | ArtisDemo2026! |
+
+### Deployment steps followed
+1. Created a Supabase project, a public Storage bucket `artworks`, and copied the Session pooler connection details.
+2. Added production settings: env-based `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, WhiteNoise for static files, HTTPS and secure cookies.
+3. Added `requirements.txt` and `build.sh` (install, collectstatic, migrate).
+4. Created a Render Web Service from the `main` branch: build `bash build.sh`, start `gunicorn artis.wsgi:application --workers 2 --timeout 120`.
+5. Set environment variables on Render (no secrets in the code).
+6. Ran `python manage.py seed_demo` to create test accounts and sample data.
+7. Verified the site over HTTPS in an incognito window.
+
 ## Development workflow
 
 - `main`: stable code
