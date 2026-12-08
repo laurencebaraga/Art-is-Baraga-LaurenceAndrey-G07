@@ -155,6 +155,8 @@ Student artists post their artworks and can ask for feedback. Other artists then
 - Artists can edit or delete their own artworks, and deleting an artwork also deletes its critiques
 - Artists can critique other artists' posts (not their own), once per post, and can edit or delete their own critique
 - The artist dashboard shows a feed of recent artwork, with feedback requests highlighted
+- Artists and admins can like any artwork once (clicking again removes the like) and leave comments
+- Users can edit or delete only their own comments, and deleting an artwork also deletes its likes and comments
 
 ## Database Setup (PostgreSQL / Supabase)
 

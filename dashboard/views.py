@@ -2,8 +2,7 @@ from functools import wraps
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from gallery.models import Artwork
-
+from gallery.models import Artwork, liked_ids_for
 
 def role_required(role):
     def decorator(view):
@@ -31,4 +30,8 @@ def admin_dashboard(request):
 
 @role_required('ARTIST')
 def artist_dashboard(request):
-    return render(request, 'dashboard/artist_dashboard.html', {'my_count': request.user.artworks.count(), 'recent_artworks': Artwork.objects.select_related('user').prefetch_related('tags')[:6]})
+    return render(request, 'dashboard/artist_dashboard.html', {
+        'my_count': request.user.artworks.count(),
+        'recent_artworks': Artwork.objects.for_feed()[:6],
+        'liked_ids': liked_ids_for(request.user),
+    })
