@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.conf import settings
 
 
 class CustomUser(AbstractUser):
@@ -20,3 +21,27 @@ class CustomUser(AbstractUser):
 
     def __str__(self):
         return self.username
+
+    
+
+class Follow(models.Model):
+    # CASCADE: if a user is deleted, their follow links go with them
+    follower = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='following')
+    followed = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='followers')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            # BR-06: a user can follow another user only once
+            models.UniqueConstraint(fields=['follower', 'followed'], name='unique_follow'),
+            # nobody can follow themselves
+            models.CheckConstraint(condition=~models.Q(follower=models.F('followed')), name='no_self_follow'),
+        ]
+
+    def __str__(self):
+        return f'{self.follower} follows {self.followed}'
+
+
+def following_ids_for(user):
+    """IDs of the users this user follows (used to show Follow or Following)."""
+    return set(Follow.objects.filter(follower=user).values_list('followed_id', flat=True))
