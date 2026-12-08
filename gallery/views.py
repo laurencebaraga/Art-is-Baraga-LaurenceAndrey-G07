@@ -1,21 +1,27 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from dashboard.views import role_required
-from .models import Artwork, Critique
-from .forms import ArtworkForm, CritiqueForm
 from django.db import IntegrityError, transaction
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+from dashboard.views import role_required
+from .models import Artwork, Critique, Comment, Like, liked_ids_for
+from .forms import ArtworkForm, CritiqueForm, CommentForm
 
 
 @login_required
 def gallery_list(request):
-    artworks = Artwork.objects.select_related('user').prefetch_related('tags')
-    return render(request, 'gallery/gallery_list.html', {'artworks': artworks})
+    artworks = Artwork.objects.for_feed()
+    return render(request, 'gallery/gallery_list.html', {
+        'artworks': artworks,
+        'liked_ids': liked_ids_for(request.user),
+    })
 
 
 @login_required
 def artwork_detail(request, pk):
-    artwork = get_object_or_404(Artwork, pk=pk)
+    artwork = get_object_or_404(Artwork.objects.for_feed(), pk=pk)
     critiques = artwork.critiques.select_related('critic')
     already = critiques.filter(critic=request.user).exists()
     can_critique = (
@@ -29,14 +35,19 @@ def artwork_detail(request, pk):
         'critiques': critiques,
         'can_critique': can_critique,
         'form': CritiqueForm(),
+        'comments': artwork.comments.select_related('user'),
+        'comment_form': CommentForm(),
+        'liked_ids': liked_ids_for(request.user),
     })
 
 
 @role_required('ARTIST')
 def my_artworks(request):
-    artworks = Artwork.objects.filter(user=request.user).prefetch_related('tags')
-    return render(request, 'gallery/my_artworks.html', {'artworks': artworks})
-
+    artworks = Artwork.objects.for_feed().filter(user=request.user)
+    return render(request, 'gallery/my_artworks.html', {
+        'artworks': artworks,
+        'liked_ids': liked_ids_for(request.user),
+    })
 
 @role_required('ARTIST')
 def artwork_create(request):
@@ -127,4 +138,64 @@ def critique_delete(request, pk):
     if request.method == 'POST':
         critique.delete()
         messages.success(request, 'Critique deleted.')
+    return redirect('artwork_detail', pk=artwork_id)
+
+
+
+def safe_next(request, fallback):
+    """Go back to the page the user came from, but never to another website."""
+    next_url = request.POST.get('next', '')
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return next_url
+    return fallback
+
+
+@login_required
+@require_POST
+def like_toggle(request, pk):
+    artwork = get_object_or_404(Artwork, pk=pk)
+    like, created = Like.objects.get_or_create(user=request.user, artwork=artwork)
+    if not created:
+        like.delete()
+    return redirect(safe_next(request, reverse('artwork_detail', args=[pk])))
+
+
+@login_required
+@require_POST
+def comment_create(request, pk):
+    artwork = get_object_or_404(Artwork, pk=pk)
+    form = CommentForm(request.POST)
+    if form.is_valid():
+        comment = form.save(commit=False)
+        comment.artwork = artwork
+        comment.user = request.user
+        comment.save()
+        messages.success(request, 'Comment posted.')
+    else:
+        messages.error(request, 'Please write between 2 and 500 characters.')
+    return redirect('artwork_detail', pk=pk)
+
+
+@login_required
+def comment_update(request, pk):
+    comment = get_object_or_404(Comment, pk=pk, user=request.user)
+    form = CommentForm(request.POST or None, instance=comment)
+    if request.method == 'POST':
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Comment updated.')
+            return redirect('artwork_detail', pk=comment.artwork_id)
+        messages.error(request, 'Please write between 2 and 500 characters.')
+    return render(request, 'gallery/comment_form.html', {'form': form, 'comment': comment})
+
+
+@login_required
+@require_POST
+def comment_delete(request, pk):
+    comment = get_object_or_404(Comment, pk=pk, user=request.user)
+    artwork_id = comment.artwork_id
+    comment.delete()
+    messages.success(request, 'Comment deleted.')
     return redirect('artwork_detail', pk=artwork_id)
