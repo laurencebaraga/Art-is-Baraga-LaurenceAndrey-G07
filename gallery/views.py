@@ -10,6 +10,7 @@ from artis.utils import safe_next
 from accounts.models import following_ids_for
 from urllib.parse import urlencode
 from django.db.models import Count
+from .forms import ArtworkForm, CommentForm, CritiqueForm
 
 @login_required
 def gallery_list(request):
