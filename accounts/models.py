@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
+from gallery.storage import SupabaseStorage
 
 
 class CustomUser(AbstractUser):
@@ -12,7 +13,9 @@ class CustomUser(AbstractUser):
     art_style = models.CharField(max_length=50, blank=True)
     bio = models.TextField(blank=True)
     contact_number = models.CharField(max_length=20, blank=True)
-    profile_photo = models.ImageField(upload_to='profiles/', blank=True, null=True)
+    profile_photo = models.ImageField(
+        upload_to='profiles/', blank=True, null=True, storage=SupabaseStorage(),
+    )
 
     def save(self, *args, **kwargs):
         if self.is_superuser:
