@@ -352,3 +352,7 @@ a.stat:hover { border-color: var(--accent); }
 .profile-details dt { color: var(--secondary); }
 .profile-details dd { margin: 0; }
 .profile-stats { display: flex; gap: 24px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--raised); font-size: 14px; }
+
+/* ===== Error pages ===== */
+.error-page { max-width: 520px; margin: 48px auto; }
+.empty-state .error-code { margin: 0; font-size: 64px; font-weight: 800; letter-spacing: -2px; color: var(--mint); }
