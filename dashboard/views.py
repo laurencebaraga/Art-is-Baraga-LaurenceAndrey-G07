@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from gallery.models import Artwork, liked_ids_for
+from accounts.models import Follow, following_ids_for
 
 def role_required(role):
     def decorator(view):
@@ -30,8 +31,17 @@ def admin_dashboard(request):
 
 @role_required('ARTIST')
 def artist_dashboard(request):
+    tab = request.GET.get('tab', 'for-you')
+    if tab not in ('for-you', 'following'):
+        tab = 'for-you'
+    artworks = Artwork.objects.for_feed()
+    if tab == 'following':
+        followed = Follow.objects.filter(follower=request.user).values('followed_id')
+        artworks = artworks.filter(user_id__in=followed)
     return render(request, 'dashboard/artist_dashboard.html', {
         'my_count': request.user.artworks.count(),
-        'recent_artworks': Artwork.objects.for_feed()[:6],
+        'recent_artworks': artworks[:10],
+        'tab': tab,
         'liked_ids': liked_ids_for(request.user),
+        'following_ids': following_ids_for(request.user),
     })

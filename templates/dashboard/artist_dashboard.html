@@ -15,18 +15,25 @@
   <a href="{% url 'my_artworks' %}" class="stat"><b>View</b><span>all of your artworks</span></a>
 </div>
 
-<div class="section-head">
-  <h2>Recent artwork</h2>
-  <a href="{% url 'gallery' %}">View all →</a>
+<div class="tabs">
+  <a href="{% url 'artist_dashboard' %}" class="{% if tab == 'for-you' %}active{% endif %}">For you</a>
+  <a href="{% url 'artist_dashboard' %}?tab=following" class="{% if tab == 'following' %}active{% endif %}">Following</a>
 </div>
-<div class="feed dashboard-feed">
+
+<div class="feed">
   {% for artwork in recent_artworks %}
     {% include 'partials/post_card.html' %}
   {% empty %}
     <div class="empty-state">
-      <h2>Your canvas is waiting.</h2>
-      <p>No artwork yet. Share something of your own.</p>
-      <a href="{% url 'artwork_create' %}" class="btn btn-accent">Share your artwork</a>
+      {% if tab == 'following' %}
+        <h2>Nobody here yet.</h2>
+        <p>Follow artists from the gallery to see their new posts here.</p>
+        <a href="{% url 'gallery' %}" class="btn btn-accent">Find artists</a>
+      {% else %}
+        <h2>Your canvas is waiting.</h2>
+        <p>No artwork yet. Share something of your own.</p>
+        <a href="{% url 'artwork_create' %}" class="btn btn-accent">Share your artwork</a>
+      {% endif %}
     </div>
   {% endfor %}
 </div>
