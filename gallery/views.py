@@ -3,12 +3,11 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.urls import reverse
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from dashboard.views import role_required
 from .models import Artwork, Critique, Comment, Like, liked_ids_for
 from .forms import ArtworkForm, CritiqueForm, CommentForm
-
+from artis.utils import safe_next
 
 @login_required
 def gallery_list(request):
@@ -139,18 +138,6 @@ def critique_delete(request, pk):
         critique.delete()
         messages.success(request, 'Critique deleted.')
     return redirect('artwork_detail', pk=artwork_id)
-
-
-
-def safe_next(request, fallback):
-    """Go back to the page the user came from, but never to another website."""
-    next_url = request.POST.get('next', '')
-    if next_url and url_has_allowed_host_and_scheme(
-        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-    ):
-        return next_url
-    return fallback
-
 
 @login_required
 @require_POST
