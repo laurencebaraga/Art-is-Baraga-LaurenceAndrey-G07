@@ -15,8 +15,6 @@
     <dt>Email</dt><dd>{{ user.email }}</dd>
     <dt>Contact</dt><dd>{{ user.contact_number|default:"-" }}</dd>
   </dl>
-  <div class="profile-stats">
-    <span><b>{{ user.artworks.count }}</b> artworks</span>
-  </div>
+    {% include 'partials/profile_stats.html' %}
 </section>
 {% endblock %}

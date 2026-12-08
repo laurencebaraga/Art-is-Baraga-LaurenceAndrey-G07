@@ -8,7 +8,9 @@ from django.views.decorators.http import require_POST
 from artis.utils import safe_next
 from dashboard.views import role_required
 from .forms import ProfileForm, RegisterForm
-from .models import Follow
+from gallery.models import Artwork, liked_ids_for
+from .models import Follow, following_ids_for
+from .stats import profile_stats
 
 User = get_user_model()
 
@@ -27,7 +29,7 @@ def register_view(request):
 
 @login_required
 def profile_view(request):
-    return render(request, 'accounts/profile.html')
+    return render(request, 'accounts/profile.html', {'stats': profile_stats(request.user)})
 
 
 @login_required
