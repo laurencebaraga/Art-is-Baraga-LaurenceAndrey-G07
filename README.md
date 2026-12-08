@@ -157,6 +157,7 @@ Student artists post their artworks and can ask for feedback. Other artists then
 - The artist dashboard shows a feed of recent artwork, with feedback requests highlighted
 - Artists and admins can like any artwork once (clicking again removes the like) and leave comments
 - Users can edit or delete only their own comments, and deleting an artwork also deletes its likes and comments
+- Artists can follow other artists (once each, and never themselves), and the dashboard has a Following tab with only their posts
 
 ## Database Setup (PostgreSQL / Supabase)
 
