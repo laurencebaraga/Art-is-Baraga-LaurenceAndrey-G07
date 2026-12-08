@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.core.validators import FileExtensionValidator, MinLengthValidator
 from django.db import models
-from django.db.models import Count
+from django.db.models import Count, Q
 
 
 class Tag(models.Model):
@@ -21,6 +21,33 @@ class ArtworkQuerySet(models.QuerySet):
                 like_count=Count('likes', distinct=True),
                 comment_count=Count('comments', distinct=True),
             )
+    def search(self, query='', tag='', artist='', feedback_only=False):
+        """Filter by free text, exact tag, artist username and feedback status."""
+        qs = self
+        query = (query or '').strip()
+        tag = (tag or '').strip().lstrip('#').lower()
+        artist = (artist or '').strip().lstrip('@')
+        through = self.model.tags.through
+
+        if query:
+            tagged = through.objects.filter(
+                tag__tag_name__icontains=query.lstrip('#')
+            ).values('artwork_id')
+            qs = qs.filter(
+                Q(title__icontains=query)
+                | Q(description__icontains=query)
+                | Q(user__username__icontains=query)
+                | Q(pk__in=tagged)
+            )
+        if tag:
+            qs = qs.filter(
+                pk__in=through.objects.filter(tag__tag_name=tag).values('artwork_id')
+            )
+        if artist:
+            qs = qs.filter(user__username__iexact=artist)
+        if feedback_only:
+            qs = qs.filter(is_seeking_feedback=True)
+        return qs
         )
 
 
