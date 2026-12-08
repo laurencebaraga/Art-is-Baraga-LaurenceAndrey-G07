@@ -372,3 +372,16 @@ a.stat:hover { border-color: var(--accent); }
 .comments .card + .card { margin-top: 12px; }
 .comment p { margin-top: 12px; font-size: 14px; line-height: 1.7; }
 .comment-form h3 { margin-bottom: 16px; font-size: 18px; }
+
+/* ===== Follow and feed tabs ===== */
+.post-head-action { margin-left: auto; }
+.btn-follow { border-color: var(--mint); color: var(--mint); }
+.btn-follow:hover { background: var(--mint); border-color: var(--mint); color: var(--canvas); }
+.following-btn { background: var(--raised); color: var(--ink); }
+.tabs { display: flex; gap: 28px; margin-bottom: 20px; border-bottom: 1px solid var(--raised); }
+.tabs a { position: relative; padding-bottom: 12px; font-size: 14px; color: var(--secondary); }
+.tabs a.active { font-weight: 700; color: var(--accent-soft); }
+.tabs a.active::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  border-radius: 3px 3px 0 0; background: var(--accent);
+}

@@ -16,6 +16,9 @@
         <b>{{ artwork.user.first_name|default:artwork.user.username }}</b>
         <small>@{{ artwork.user.username }}</small>
       </div>
+            <div class="post-head-action">
+        {% include 'partials/follow_button.html' with person=artwork.user %}
+      </div>
     </div>
     <h2>{{ artwork.title }}</h2>
     {% if artwork.description %}<p class="post-desc">{{ artwork.description }}</p>{% endif %}

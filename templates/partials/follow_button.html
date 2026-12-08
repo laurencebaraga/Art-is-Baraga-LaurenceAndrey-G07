@@ -1,0 +1,11 @@
+{% if user.role == 'ARTIST' and person.role == 'ARTIST' and person != user %}
+<form method="post" action="{% url 'follow_toggle' person.pk %}" class="inline-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if person.pk in following_ids %}
+    <button type="submit" class="btn btn-small following-btn">Following</button>
+  {% else %}
+    <button type="submit" class="btn btn-small btn-follow">Follow</button>
+  {% endif %}
+</form>
+{% endif %}

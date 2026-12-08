@@ -5,6 +5,9 @@
       <b>{{ artwork.user.first_name|default:artwork.user.username }}</b>
       <small>@{{ artwork.user.username }} · {{ artwork.created_at|timesince }} ago</small>
     </div>
+        <div class="post-head-action">
+      {% include 'partials/follow_button.html' with person=artwork.user %}
+    </div>
   </div>
 
   <a href="{% url 'artwork_detail' artwork.pk %}" class="post-image">
